@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Student Feedback System</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .fade-out {
+      animation: fadeOut 2s forwards;
+    }
+
+    @keyframes fadeOut {
+      0% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Online Student Feedback System</h1>
+  </header>
+  <div class="container">
+    <h2 id="welcomeMessage">Welcome</h2>
+  </div>
+  <script>
+    function fadeOutAndRedirect() {
+      const welcomeMessage = document.getElementById('welcomeMessage');
+      welcomeMessage.classList.add('fade-out');
+      setTimeout(() => {
+        window.location.href = 'select_user_type.html';
+      }, 2000);
+    }
+
+    setTimeout(fadeOutAndRedirect, 1000);
+  </script>
+</body>
+</html>

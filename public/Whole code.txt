@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Student Feedback System</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .fade-out {
+      animation: fadeOut 2s forwards;
+    }
+
+    @keyframes fadeOut {
+      0% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Online Student Feedback System</h1>
+  </header>
+  <div class="container">
+    <h2 id="welcomeMessage">Welcome</h2>
+  </div>
+  <script>
+    function fadeOutAndRedirect() {
+      const welcomeMessage = document.getElementById('welcomeMessage');
+      welcomeMessage.classList.add('fade-out');
+      setTimeout(() => {
+        window.location.href = 'select_user_type.html';
+      }, 2000);
+    }
+
+    setTimeout(fadeOutAndRedirect, 1000);
+  </script>
+</body>
+</html>    <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Sign Up</h1>
+    </header>
+    <div class="container">
+        <h2>Create an Account</h2>
+        <form id="signupForm">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+
+            <label for="userType">Sign up as:</label>
+            <select id="userType" name="userType" required>
+                <option value="student">Student</option>
+                <option value="admin">Admin</option>
+            </select>
+
+            <input type="submit" value="Sign Up">
+        </form>
+        <p>Already have an account? <a href="select_user_type.html">Login here</a></p>
+    </div>
+
+    <script>
+        document.getElementById("signupForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const userType = document.getElementById("userType").value;
+
+    // Optional for students:
+    const rollNumber = userType === 'student' ? prompt("Enter your Roll Number:") : null;
+    const branch = userType === 'student' ? prompt("Enter your Branch (e.g., CSE, IT):") : null;
+
+    const response = await fetch("/signup", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ username, password, userType, rollNumber, branch })
+    });
+
+    const result = await response.json();
+    alert(result.message);
+
+    if (result.success) {
+        if (userType === "student") {
+            window.location.href = "student_login.html";
+        } else if (userType === "admin") {
+            window.location.href = "admin_login.html";
+        }
+    }
+});
+
+    </script>
+    
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select User Type</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Online Student Feedback System</h1>
+    </header>
+    <div class="container">
+        <h2>Select User Type</h2>
+        
+        <form onsubmit="handleFormSubmit(event)">
+            <label>
+              <input type="radio" name="userType" value="student" required> Student
+            </label>
+            <label>
+              <input type="radio" name="userType" value="admin" required> Admin
+            </label>
+            <input type="submit" value="Continue">
+          </form>
+          
+    </div>
+    <script>
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const userType = document.querySelector('input[name="userType"]:checked');
+            if (userType) {
+                if (userType.value === 'student') {
+                    window.location.href = 'student_login.html';
+                } else if (userType.value === 'admin') {
+                    window.location.href = 'admin_login.html';
+                }
+            } else {
+                alert("Please select a user type.");
+            }
+        }
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Student Login</h1>
+    </header>
+    <div class="container">
+        <h2>Login as Student</h2>
+        <form id="studentLoginForm">
+            <label for="rollNumber">Roll Number:</label>
+            <input type="text" id="rollNumber" name="rollNumber" pattern="[A-Za-z0-9]{10}" title="Roll Number must be 10 alphanumeric characters" required>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+
+            <label for="branch">Select Branch:</label>
+            <select id="branch" name="Branch" required>
+                <option value="">Select Branch</option>
+                <option value="CSE">CSE</option>
+                <option value="IT">IT</option>
+                <option value="CSM">CSM</option>
+                <option value="CSD">CSD</option>
+                <option value="CSC">CSC</option>
+                <option value="ECE">ECE</option>
+                <option value="EEE">EEE</option>
+                <option value="EIE">EIE</option>
+                <option value="ME">ME</option>
+                <option value="CE">CE</option>
+            </select>
+
+            <br><br>
+            <input type="submit" value="Login">
+        </form>
+        <p>Don't have an account? <a href="signup.html">Sign up here</a></p>
+    </div>
+    <script>
+        document.getElementById("studentLoginForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+    
+            let rollNumber = document.getElementById("rollNumber").value.trim();
+            let password = document.getElementById("password").value;
+            let branch = document.getElementById("branch").value;
+    
+            const response = await fetch("/student-login", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ rollNumber, password, branch })
+});
+    
+            const result = await response.json();
+    
+            if (result.success) {
+                alert("Login successful!");
+                window.location.href = "feedback.html";
+            } else {
+                alert(result.message || "Login failed");
+            }
+        });
+        
+    </script>
+    
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Student Login</h1>
+    </header>
+    <div class="container">
+        <h2>Login as Student</h2>
+        <form id="studentLoginForm">
+            <label for="rollNumber">Roll Number:</label>
+            <input type="text" id="rollNumber" name="rollNumber" pattern="[A-Za-z0-9]{10}" title="Roll Number must be 10 alphanumeric characters" required>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+
+            <label for="branch">Select Branch:</label>
+            <select id="branch" name="Branch" required>
+                <option value="">Select Branch</option>
+                <option value="CSE">CSE</option>
+                <option value="IT">IT</option>
+                <option value="CSM">CSM</option>
+                <option value="CSD">CSD</option>
+                <option value="CSC">CSC</option>
+                <option value="ECE">ECE</option>
+                <option value="EEE">EEE</option>
+                <option value="EIE">EIE</option>
+                <option value="ME">ME</option>
+                <option value="CE">CE</option>
+            </select>
+
+            <br><br>
+            <input type="submit" value="Login">
+        </form>
+        <p>Don't have an account? <a href="signup.html">Sign up here</a></p>
+    </div>
+    <script>
+        document.getElementById("studentLoginForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+    
+            let rollNumber = document.getElementById("rollNumber").value.trim();
+            let password = document.getElementById("password").value;
+            let branch = document.getElementById("branch").value;
+    
+            const response = await fetch("/student-login", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ rollNumber, password, branch })
+});
+    
+            const result = await response.json();
+    
+            if (result.success) {
+                alert("Login successful!");
+                window.location.href = "feedback.html";
+            } else {
+                alert(result.message || "Login failed");
+            }
+        });
+        
+    </script>
+    
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Admin Login</h1>
+    </header>
+    <div class="container">
+        <h2>Login as Admin</h2>
+        <form id="adminLoginForm">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+
+            <input type="submit" value="Login">
+        </form>
+        <p>Don't have an account? <a href="signup.html">Sign up here</a></p>
+    </div>
+    <script>
+    document.getElementById("adminLoginForm").addEventListener("submit", async function(event) {
+        event.preventDefault();
+        let username = document.getElementById("username").value.trim();
+        let password = document.getElementById("password").value;
+        const response = await fetch('http://localhost:3000/admin-login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username, password })
+        });
+        const result = await response.json();
+        console.log(result);  
+        if (result.success) {
+            window.location.href = 'admin_dashboard.html';  
+        } else {
+            alert(result.message || 'Invalid credentials!');
+        }
+    });
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Submit Feedback</title>
+  <style>
+    body {
+      font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+      line-height: 1.6;
+      color: #333;
+      background-color:  #dff6fb; /* Soft light cyan */
+      margin: 0;
+      padding: 0;
+    }
+    
+    header {
+      background-color: #039be5;
+      color: white;
+      padding: 1rem 0;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    
+    h2 {
+      color: #2c3e50;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .feedback-item {
+      margin-bottom: 1.5rem;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    
+    select {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid #81d4fa;
+      border-radius: 4px;
+      font-size: 1rem;
+      background-color: #f0f8ff;
+    }
+    
+    select:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 2px rgba(52,152,219,0.2);
+    }
+    
+    textarea {
+      width: 100%;
+      padding: 0.8rem;
+      border:2px solid #81d4fa;
+      border-radius: 4px;
+      font-size: 1rem;
+      min-height: 120px;
+      resize: vertical;
+      background-color: #f0f8ff;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 2px rgba(52,152,219,0.2);
+    }
+    
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 1rem 1.5rem;
+      font-size: 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    
+    button:hover {
+      background-color: #2980b9;
+    }
+    
+    #subjectLabel {
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+      display: block;
+      color: #2c3e50;
+      font-weight: 600;
+    }
+    
+    .required-field::after {
+      content: " *";
+      color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Online Student Feedback System</h1>
+  </header>
+
+  <div class="container">
+    <h2 id="feedbackHeader">Submit Your Feedback</h2>
+    <form id="feedbackForm">
+      <input type="hidden" id="subjectIndex" value="0">
+      <input type="hidden" id="subjects" value='["Operating System", "Computer Organisation", "Database Management System", "Advanced Data Structures through Java", "Software Engineering"]'>
+      <label id="subjectLabel"></label>
+      <div id="feedbackQuestions"></div>
+
+      <h3><span class="required-field">Additional Comments</span></h3>
+      <textarea id="comments" rows="4" cols="40" placeholder="Please write your detailed feedback here..." required></textarea><br><br>
+
+      <button type="submit">Submit Feedback</button>
+    </form>
+  </div>
+  <script>
+    function createDropdown(questionText, questionId) {
+      const feedbackContainer = document.getElementById('feedbackQuestions');
+      const feedbackItem = document.createElement('div');
+      feedbackItem.classList.add('feedback-item');
+      const label = document.createElement('label');
+      label.innerHTML = `<span class="required-field">${questionText}</span>`;
+      feedbackItem.appendChild(label);
+      const select = document.createElement('select');
+      select.id = questionId;
+      select.required = true;
+      const options = [
+        { value: "", text: "Select an option", disabled: true, selected: true },
+        { value: "5", text: "Very Satisfied" },
+        { value: "4", text: "Satisfied" },
+        { value: "3", text: "Neutral" },
+        { value: "2", text: "Dissatisfied" },
+        { value: "1", text: "Very Dissatisfied" }
+      ];
+      options.forEach(option => {
+        const optionElement = document.createElement('option');
+        optionElement.value = option.value;
+        optionElement.textContent = option.text;
+        if (option.disabled) optionElement.disabled = true;
+        if (option.selected) optionElement.selected = true;
+        select.appendChild(optionElement);
+      });
+      feedbackItem.appendChild(select);
+      feedbackContainer.appendChild(feedbackItem);
+    }
+    createDropdown("1. Clarity of Course Material", "clarity");
+    createDropdown("2. Engagement of Course Content", "engagement");
+    createDropdown("3. Instructor's Teaching Effectiveness", "instructor");
+    createDropdown("4. Quality of Course Resources", "resources");
+    createDropdown("5. Overall Satisfaction", "overall");
+    const subjects = JSON.parse(document.getElementById('subjects').value);
+    let subjectIndex = parseInt(document.getElementById('subjectIndex').value);
+    function displaySubject() {
+      if (subjectIndex < subjects.length) {
+        document.getElementById('subjectLabel').textContent = `Feedback for: ${subjects[subjectIndex]}`;
+        document.querySelectorAll('select').forEach(select => {
+          select.selectedIndex = 0;
+        });
+        document.getElementById('comments').value = '';
+      } else {
+        alert("Thank you for submitting feedback for all subjects!");
+        window.location.href = "thank_you.html";
+      }
+    }
+    document.getElementById("feedbackForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const subject = subjects[subjectIndex];
+      const responses = {
+        clarity: parseInt(document.getElementById("clarity").value),
+        engagement: parseInt(document.getElementById("engagement").value),
+        instructor: parseInt(document.getElementById("instructor").value),
+        resources: parseInt(document.getElementById("resources").value),
+        overall: parseInt(document.getElementById("overall").value),
+        comments: document.getElementById("comments").value.trim()
+      };
+      let isValid = true;
+      if (!responses.clarity || !responses.engagement || !responses.instructor || 
+          !responses.resources || !responses.overall) {
+        alert("Please select an option for all rating questions.");
+        isValid = false;
+      }
+      if (!responses.comments) {
+        alert("Please provide detailed comments in the feedback section.");
+        document.getElementById("comments").focus();
+        isValid = false;
+      } else if (responses.comments.length < 20) {
+        alert("Please provide more detailed comments (at least 20 characters).");
+        document.getElementById("comments").focus();
+        isValid = false;
+      }
+      if (!isValid) return;
+      try {
+        const response = await fetch("http://localhost:3000/api/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            subject,
+            responses
+          }),
+        });
+        const result = await response.json();
+        if (result.success) {
+          alert("Feedback submitted successfully for " + subject);
+          subjectIndex++;
+          document.getElementById("subjectIndex").value = subjectIndex;
+          displaySubject();
+        } else {
+          alert("Submission failed. Please try again.");
+        }
+      } catch (error) {
+        console.error("Error:", error);
+        alert("Error submitting feedback. Please check your connection and try again.");
+      }
+    });
+    displaySubject();
+  </script>
+</body>
+</html>   <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Admin Dashboard</h1>
+    </header>
+    <div class="container">
+        <h2>Student Feedback Summary</h2>
+        <table class="feedback-table">
+            <thead>
+                <tr>
+                    <th>Roll Number</th>
+                    <th>Branch & Section</th>
+                    <th>Subject</th>
+                    <th>Feedback</th>
+                </tr>
+            </thead>
+            <tbody id="feedbackTableBody">
+                <!-- Feedback will be populated here -->
+            </tbody>
+        </table>
+        <button onclick="window.location.href='overall_result.html'">View Overall Report</button>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async function() {
+  const feedbackTableBody = document.getElementById("feedbackTableBody");
+
+  try {
+    const response = await fetch('http://localhost:3000/api/feedback');
+    const feedbackData = await response.json();
+
+    feedbackData.forEach(feedback => {
+      const row = feedbackTableBody.insertRow();
+      row.insertCell().textContent = feedback.roll_number;
+      row.insertCell().textContent = feedback.section;
+      row.insertCell().textContent = feedback.subject;
+      
+      const responses = JSON.parse(feedback.responses);
+      let feedbackText = Object.entries(responses)
+        .map(([q, ans]) => `${q}: ${ans}`)
+        .join("; ");
+      row.insertCell().textContent = feedbackText;
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    feedbackTableBody.innerHTML = `<tr><td colspan="4">Error loading data</td></tr>`;
+  }
+});
+    </script>
+</body>
+</html>   <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Overall Result</title>
+    <style>
+        body {
+            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+            background-color: #f0f8ff; /* Light blue background */
+            color: #333; /* Dark text for readability */
+        }
+
+        header {
+    background-color: #039be5;
+    color: white;
+    padding: 1rem 0;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+        .container {
+            padding: 20px;
+            max-width: 1000px;
+            margin: auto;
+            background-color: #ffffff; /* White background for content */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Slight shadow for depth */
+            border-radius: 10px; /* Rounded corners */
+        }
+        h1, h2 {
+            text-align: center;
+            font-family: 'Helvetica', sans-serif;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 8px; /* Rounded corners for table */
+            overflow: hidden; /* Prevents content from overflowing */
+        }
+        th, td {
+            border: 1px solid #aaa;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #3498db; /* Blue header for the table */
+            color: white;
+        }
+        td {
+            background-color: #ecf0f1; /* Light blue for table rows */
+        }
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .button-container button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px; /* Rounded buttons */
+            transition: background-color 0.3s ease; /* Smooth transition */
+        }
+        .button-container button:hover {
+            background-color: #2980b9; /* Darker blue when hovered */
+            color: white;
+        }
+        .print-button {
+            background-color: #3498db;
+            color: white;
+        }
+        .go-back-button {
+            background-color: #1abc9c; /* Green button for going back */
+            color: white;
+        }
+        .print-button:focus, .go-back-button:focus {
+            outline: none;
+        }
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Online Student Feedback System</h1>
+    </header>
+    <div class="container">
+        <h2>Overall Feedback Results</h2>
+        <table class="feedback-table">
+            <thead>
+                <tr>
+                    <th>Faculty Name</th>
+                    <th>No. of Students Given Feedbacks</th>
+                    <th>Overall Rating (out of 10)</th>
+                    <th>Overall Feedback</th>
+                </tr>
+            </thead>
+            <tbody id="feedbackSummaryBody">
+                <tr><td colspan="4">Loading...</td></tr>
+            </tbody>
+        </table>
+        <div class="button-container">
+            <button class="print-button" onclick="printFeedbackReport()">Print</button>
+            <button class="go-back-button" onclick="goBack()">Go Back</button>
+        </div>
+    </div>
+    <footer>
+        <p>&copy; 2025 Online Feedback System</p>
+    </footer>
+    <script>
+        async function fetchOverallFeedback() {
+            const tbody = document.getElementById("feedbackSummaryBody");
+            tbody.innerHTML = "";
+            try {
+                const response = await fetch("http://localhost:3000/api/overall-feedback");
+                const data = await response.json();
+                if (!data.length) {
+                    tbody.innerHTML = `<tr><td colspan="4">No feedback available.</td></tr>`;
+                    return;
+                }
+                data.forEach(item => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${item.facultyName}</td>
+                        <td>${item.studentCount}</td>
+                        <td>${item.avgRating}</td>
+                        <td>${item.overallFeedback}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (err) {
+                console.error("Error loading overall feedback:", err);
+                tbody.innerHTML = `<tr><td colspan="4">Error loading data. Please try again later.</td></tr>`;
+            }
+        }
+        function printFeedbackReport() {
+            window.print();
+        }
+        function goBack() {
+            window.history.back();
+        }
+        fetchOverallFeedback();
+    </script>
+</body>
+</html>
+ 

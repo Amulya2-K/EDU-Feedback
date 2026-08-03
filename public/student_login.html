@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Student Login</h1>
+    </header>
+    <div class="container">
+        <h2>Login as Student</h2>
+        <form id="studentLoginForm">
+            <label for="rollNumber">Roll Number:</label>
+            <input type="text" id="rollNumber" name="rollNumber" pattern="[A-Za-z0-9]{10}" title="Roll Number must be 10 alphanumeric characters" required>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+
+            <label for="branch">Select Branch:</label>
+            <select id="branch" name="Branch" required>
+                <option value="">Select Branch</option>
+                <option value="CSE">CSE</option>
+                <option value="IT">IT</option>
+                <option value="CSM">CSM</option>
+                <option value="CSD">CSD</option>
+                <option value="CSC">CSC</option>
+                <option value="ECE">ECE</option>
+                <option value="EEE">EEE</option>
+                <option value="EIE">EIE</option>
+                <option value="ME">ME</option>
+                <option value="CE">CE</option>
+            </select>
+
+            <br><br>
+            <input type="submit" value="Login">
+        </form>
+        <p>Don't have an account? <a href="signup.html">Sign up here</a></p>
+    </div>
+    <script>
+        document.getElementById("studentLoginForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+    
+            let rollNumber = document.getElementById("rollNumber").value.trim();
+            let password = document.getElementById("password").value;
+            let branch = document.getElementById("branch").value;
+    
+            const response = await fetch("/student-login", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ rollNumber, password, branch })
+});
+    
+            const result = await response.json();
+    
+            if (result.success) {
+                alert("Login successful!");
+                window.location.href = "feedback.html";
+            } else {
+                alert(result.message || "Login failed");
+            }
+        });
+        
+    </script>
+    
+</body>
+</html>
+

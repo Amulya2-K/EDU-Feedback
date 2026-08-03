@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Overall Result</title>
+    <style>
+        body {
+            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+            background-color: #f0f8ff; /* Light blue background */
+            color: #333; /* Dark text for readability */
+        }
+
+        header {
+    background-color: #039be5;
+    color: white;
+    padding: 1rem 0;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+        .container {
+            padding: 20px;
+            max-width: 1000px;
+            margin: auto;
+            background-color: #ffffff; /* White background for content */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Slight shadow for depth */
+            border-radius: 10px; /* Rounded corners */
+        }
+        h1, h2 {
+            text-align: center;
+            font-family: 'Helvetica', sans-serif;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 8px; /* Rounded corners for table */
+            overflow: hidden; /* Prevents content from overflowing */
+        }
+        th, td {
+            border: 1px solid #aaa;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #3498db; /* Blue header for the table */
+            color: white;
+        }
+        td {
+            background-color: #ecf0f1; /* Light blue for table rows */
+        }
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .button-container button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px; /* Rounded buttons */
+            transition: background-color 0.3s ease; /* Smooth transition */
+        }
+        .button-container button:hover {
+            background-color: #2980b9; /* Darker blue when hovered */
+            color: white;
+        }
+        .print-button {
+            background-color: #3498db;
+            color: white;
+        }
+        .go-back-button {
+            background-color: #1abc9c; /* Green button for going back */
+            color: white;
+        }
+        .print-button:focus, .go-back-button:focus {
+            outline: none;
+        }
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Online Student Feedback System</h1>
+    </header>
+    <div class="container">
+        <h2>Overall Feedback Results</h2>
+        <table class="feedback-table">
+            <thead>
+                <tr>
+                    <th>Faculty Name</th>
+                    <th>No. of Students Given Feedbacks</th>
+                    <th>Overall Rating (out of 10)</th>
+                    <th>Overall Feedback</th>
+                </tr>
+            </thead>
+            <tbody id="feedbackSummaryBody">
+                <tr><td colspan="4">Loading...</td></tr>
+            </tbody>
+        </table>
+        <div class="button-container">
+            <button class="print-button" onclick="printFeedbackReport()">Print</button>
+            <button class="go-back-button" onclick="goBack()">Go Back</button>
+        </div>
+    </div>
+    <footer>
+        <p>&copy; 2025 Online Feedback System</p>
+    </footer>
+    <script>
+        async function fetchOverallFeedback() {
+            const tbody = document.getElementById("feedbackSummaryBody");
+            tbody.innerHTML = "";
+            try {
+                const response = await fetch("http://localhost:3000/api/overall-feedback");
+                const data = await response.json();
+                if (!data.length) {
+                    tbody.innerHTML = `<tr><td colspan="4">No feedback available.</td></tr>`;
+                    return;
+                }
+                data.forEach(item => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${item.facultyName}</td>
+                        <td>${item.studentCount}</td>
+                        <td>${item.avgRating}</td>
+                        <td>${item.overallFeedback}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (err) {
+                console.error("Error loading overall feedback:", err);
+                tbody.innerHTML = `<tr><td colspan="4">Error loading data. Please try again later.</td></tr>`;
+            }
+        }
+        function printFeedbackReport() {
+            window.print();
+        }
+        function goBack() {
+            window.history.back();
+        }
+        fetchOverallFeedback();
+    </script>
+</body>
+</html>

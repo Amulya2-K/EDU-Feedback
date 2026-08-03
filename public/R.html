@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Admin Dashboard</h1>
+    </header>
+    <div class="container">
+        <h2>Student Feedback Summary</h2>
+        <table class="feedback-table">
+            <thead>
+                <tr>
+                    <th>Roll Number</th>
+                    <th>Branch & Section</th>
+                    <th>Subject</th>
+                    <th>Feedback</th>
+                </tr>
+            </thead>
+            <tbody id="feedbackTableBody">
+                <!-- Feedback will be populated here -->
+            </tbody>
+        </table>
+        <button onclick="window.location.href='overall_result.html'">View Overall Report</button>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async function() {
+  const feedbackTableBody = document.getElementById("feedbackTableBody");
+
+  try {
+    const response = await fetch('http://localhost:3000/api/feedback');
+    const feedbackData = await response.json();
+
+    feedbackData.forEach(feedback => {
+      const row = feedbackTableBody.insertRow();
+      row.insertCell().textContent = feedback.roll_number;
+      row.insertCell().textContent = feedback.section;
+      row.insertCell().textContent = feedback.subject;
+      
+      const responses = JSON.parse(feedback.responses);
+      let feedbackText = Object.entries(responses)
+        .map(([q, ans]) => `${q}: ${ans}`)
+        .join("; ");
+      row.insertCell().textContent = feedbackText;
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    feedbackTableBody.innerHTML = `<tr><td colspan="4">Error loading data</td></tr>`;
+  }
+});
+    </script>
+</body>
+</html>

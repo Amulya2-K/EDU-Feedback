@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #dff6fb; /* Light cyan */
+        }
+        header {
+            background-color: #039be5; /* Soft modern blue */
+            color: white;
+            text-align: center;
+            padding: 10px 0;
+        }
+        .container {
+            width: 90%;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #0277bd;
+        }
+        table.feedback-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background-color: white;
+            border: 1px solid #b3e5fc;
+        }
+
+        .feedback-table th,
+        .feedback-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #b3e5fc;
+        }
+
+        .feedback-table th {
+            background-color: #4fc3f7;
+            color: white;
+        }
+
+        .feedback-table tr:nth-child(even) {
+            background-color: #f2fbfd;
+        }
+
+        .feedback-table tr:hover {
+            background-color: #e1f5fe;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #0288d1;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+            border-radius: 8px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #0277bd;
+            transform: scale(1.05);
+        }
+
+        @media screen and (max-width: 768px) {
+            .feedback-table {
+                font-size: 14px;
+            }
+
+            th,
+            td {
+                padding: 8px;
+            }
+
+            button {
+                width: auto;
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Admin Dashboard</h1>
+    </header>
+    <div class="container">
+        <h2>Student Feedback Summary</h2>
+        <table class="feedback-table">
+            <thead>
+                <tr>
+                    <th>Roll Number</th>
+                    <th>Branch & Section</th>
+                    <th>Subject</th>
+                </tr>
+            </thead>
+            <tbody id="feedbackTableBody">
+            </tbody>
+        </table>
+        <button onclick="window.location.href='overall_result.html'">View Overall Report</button>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function() {
+            const feedbackTableBody = document.getElementById("feedbackTableBody");
+            try {
+                const response = await fetch('http://localhost:3000/api/feedback', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                const feedbackData = await response.json();
+
+                if (feedbackData.length === 0) {
+                    feedbackTableBody.innerHTML = `<tr><td colspan="4">No feedback available</td></tr>`;
+                } else {
+                    const firstFeedback = feedbackData[0];
+                    const feedbackQuestions = Object.keys(firstFeedback.responses);
+                    const headerRow = document.querySelector(".feedback-table thead tr");
+
+                    feedbackQuestions.forEach(question => {
+                        const th = document.createElement("th");
+                        th.textContent = question;
+                        headerRow.appendChild(th);
+                    });
+
+                    feedbackData.forEach(feedback => {
+                        const row = feedbackTableBody.insertRow();
+                        row.insertCell().textContent = feedback.roll_number;
+                        row.insertCell().textContent = feedback.section;
+                        row.insertCell().textContent = feedback.subject;
+
+                        feedbackQuestions.forEach(question => {
+                            const response = feedback.responses[question] || "No response";
+                            row.insertCell().textContent = response;
+                        });
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                feedbackTableBody.innerHTML = `<tr><td colspan="4">Error loading data. Please try again later.</td></tr>`;
+            }
+        });
+    </script>
+</body>
+</html>
