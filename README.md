@@ -1,4 +1,4 @@
-# Student Authentication & Online Feedback System
+# EDUFeedback - Online Student Feedback System
 
 ## Overview
 This project is a Node.js and Express-based web application that provides a simple student authentication system along with an online student feedback portal. Students can register, log in, and submit feedback, while the backend manages authentication and database interactions.
